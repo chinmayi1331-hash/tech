@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💻 TechWord Quest — BCA Gaming Hub</title>
+<style>
+  :root {
+    --skyblue: #5bc0f8;
+    --deepblue: #0081cf;
+    --darkblue: #003060;
+    --white: #f8f9fa;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, var(--skyblue), var(--deepblue));
+    color: var(--white);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+  header {
+    padding: 20px;
+    font-size: 32px;
+    font-weight: 700;
+    text-shadow: 2px 2px #002b5b;
+  }
+
+  .container {
+    max-width: 800px;
+    width: 90%;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+    padding: 25px;
+    backdrop-filter: blur(10px);
+  }
+
+  .btn {
+    background: var(--white);
+    color: var(--deepblue);
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .btn:hover {
+    background: var(--darkblue);
+    color: var(--white);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+  }
+
+  #gameArea {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #wordDisplay {
+    font-size: 32px;
+    letter-spacing: 10px;
+    margin: 25px 0;
+  }
+
+  #keyboard button {
+    margin: 4px;
+    padding: 10px 15px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--deepblue);
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  #keyboard button:hover {
+    background: var(--deepblue);
+    color: var(--white);
+  }
+
+  #question, #hint, #result, #timer {
+    margin-top: 10px;
+  }
+
+  #timer {
+    font-size: 20px;
+    background: rgba(0,0,0,0.2);
+    padding: 6px 15px;
+    border-radius: 8px;
+  }
+
+  footer {
+    margin-top: auto;
+    padding: 15px;
+    font-size: 14px;
+    color: #e8f1f8;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade {
+    animation: fadeIn 0.8s ease-in;
+  }
+</style>
+</head>
+<body>
+
+<header>💻 TechWord Quest — Gaming Hub</header>
+
+<div class="container fade" id="menu">
+  <h2>Welcome, BCA Explorer! 🎮</h2>
+  <p>Test your technical knowledge through fun, interactive modes!</p>
+  <button class="btn" onclick="startGame('normal')">🧩 Normal Mode</button>
+  <button class="btn" onclick="startGame('timed')">⏳ Timed Mode</button>
+  <button class="btn" onclick="startGame('hard')">🔥 Hard Mode</button>
+</div>
+
+<div class="container fade" id="gameArea">
+  <h2 id="modeTitle">TechWord Quest</h2>
+  <div id="timer"></div>
+  <div id="question"></div>
+  <div id="hint"></div>
+  <div id="wordDisplay"></div>
+  <div id="keyboard"></div>
+  <div id="result"></div>
+  <div style="margin-top:15px;">
+    <button class="btn" id="hintBtn">💡 Hint</button>
+    <button class="btn" id="nextBtn">➡️ Next</button>
+    <button class="btn" id="exitBtn">🏠 Exit</button>
+  </div>
+</div>
+
+<footer>Made with 💙 for BCA Students | Learn, Play, Grow</footer>
+
+<script>
+const questions = [
+  { question: "What is the brain of a computer?", answer: "CPU", hint: "Central Processing Unit" },
+  { question: "What translates code into machine language?", answer: "COMPILER", hint: "Before execution" },
+  { question: "What organizes and stores data?", answer: "DATABASE", hint: "Used in DBMS" },
+  { question: "Which protocol secures web communication?", answer: "HTTPS", hint: "Secure HTTP" },
+  { question: "A step-by-step way to solve a problem?", answer: "ALGORITHM", hint: "Basic programming concept" },
+  { question: "Main language for styling web pages?", answer: "CSS", hint: "Cascading Style Sheets" },
+  { question: "Language used for web structure?", answer: "HTML", hint: "HyperText Markup Language" },
+  { question: "Language that adds interactivity?", answer: "JAVASCRIPT", hint: "Runs in browser" },
+  { question: "Manages hardware and software resources?", answer: "OPERATINGSYSTEM", hint: "Like Windows or Linux" },
+  { question: "Temporary storage for quick access?", answer: "CACHE", hint: "Improves performance" },
+  { question: "A device that connects networks?", answer: "ROUTER", hint: "Used in networking" },
+  { question: "The process of hiding data details?", answer: "ABSTRACTION", hint: "Used in OOP" },
+  { question: "Stores multiple values of same type?", answer: "ARRAY", hint: "Indexed structure" },
+  { question: "OOP concept for code reuse?", answer: "INHERITANCE", hint: "Parent-child relation" },
+  { question: "Part of a website users see?", answer: "FRONTEND", hint: "UI/UX layer" },
+  { question: "Backend runtime for JavaScript?", answer: "NODEJS", hint: "Server-side JS" },
+  { question: "Machine learning is part of?", answer: "AI", hint: "Artificial Intelligence" },
+  { question: "Software that filters network access?", answer: "FIREWALL", hint: "Security barrier" },
+  { question: "Used to identify network devices?", answer: "IPADDRESS", hint: "Unique number label" },
+  { question: "Smallest data unit in computer?", answer: "BIT", hint: "0 or 1" }
+];
+
+let mode = "normal";
+let current;
+let guessed = [];
+let wrong = 0;
+let timer;
+let timeLeft = 30;
+let score = 0;
+
+const menu = document.getElementById("menu");
+const gameArea = document.getElementById("gameArea");
+const modeTitle = document.getElementById("modeTitle");
+const questionEl = document.getElementById("question");
+const hintEl = document.getElementById("hint");
+const wordEl = document.getElementById("wordDisplay");
+const keyboard = document.getElementById("keyboard");
+const result = document.getElementById("result");
+const timerEl = document.getElementById("timer");
+const hintBtn = document.getElementById("hintBtn");
+const nextBtn = document.getElementById("nextBtn");
+const exitBtn = document.getElementById("exitBtn");
+
+function randomQuestion() {
+  return questions[Math.floor(Math.random() * questions.length)];
+}
+
+function startGame(selectedMode) {
+  mode = selectedMode;
+  menu.style.display = "none";
+  gameArea.style.display = "flex";
+  modeTitle.textContent = mode === "timed" ? "⏳ Timed Mode" :
+                          mode === "hard" ? "🔥 Hard Mode" : "🧩 Normal Mode";
+  newRound();
+}
+
+function newRound() {
+  current = randomQuestion();
+  guessed = [];
+  wrong = 0;
+  hintEl.textContent = "";
+  result.textContent = "";
+  keyboard.innerHTML = "";
+  questionEl.textContent = current.question;
+  updateDisplay();
+  createKeyboard();
+
+  if (mode === "timed") startTimer(30);
+}
+
+function updateDisplay() {
+  wordEl.textContent = current.answer.split("").map(l => guessed.includes(l) ? l : "_").join(" ");
+}
+
+function createKeyboard() {
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+    const btn = document.createElement("button");
+    btn.textContent = letter;
+    btn.onclick = () => handleGuess(letter, btn);
+    keyboard.appendChild(btn);
+  });
+}
+
+function handleGuess(letter, btn) {
+  btn.disabled = true;
+  if (current.answer.includes(letter)) {
+    guessed.push(letter);
+    updateDisplay();
+    if (current.answer.split("").every(l => guessed.includes(l))) {
+      score += mode === "hard" ? 20 : 10;
+      result.textContent = `✅ Correct! (+${mode === "hard" ? 20 : 10} pts)`;
+      stopTimer();
+    }
+  } else {
+    wrong++;
+    if (wrong === 6) {
+      result.textContent = `❌ You lost! Answer: ${current.answer}`;
+      stopTimer();
+    }
+  }
+}
+
+function startTimer(sec) {
+  timeLeft = sec;
+  timerEl.textContent = `⏱ Time Left: ${timeLeft}s`;
+  timer = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = `⏱ Time Left: ${timeLeft}s`;
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      result.textContent = `⏳ Time Up! Answer: ${current.answer}`;
+      Array.from(keyboard.children).forEach(b => b.disabled = true);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timer);
+}
+
+hintBtn.onclick = () => hintEl.textContent = "💡 Hint: " + current.hint;
+nextBtn.onclick = () => { stopTimer(); newRound(); };
+exitBtn.onclick = () => { stopTimer(); location.reload(); };
+</script>
+
+</body>
+</html>
